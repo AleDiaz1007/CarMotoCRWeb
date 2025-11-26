@@ -46,11 +46,9 @@ const VehiclesSearch = () => {
       if (brandModels) {
         setModelsData(brandModels);
       } else {
-        // If brand not found, clear models
         setModelsData([]);
       }
     } else {
-      // Clear models if no brand selected
       setModelsData([]);
     }
   };
