@@ -1,6 +1,6 @@
 import "./App.css";
-import Navbar from "./components/Navbar/Navbar";
-import SearchBox from "./components/VehiclesSearch/VehiclesSearch";
+import Navbar from "./components/navbar/Navbar";
+import SearchBox from "./components/vehicles-search/VehiclesSearch";
 
 function App() {
   return (

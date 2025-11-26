@@ -6,11 +6,11 @@ import motorcycleIcon from "../../assets/motorcycle.png";
 import busIcon from "../../assets/bus.png";
 import truckIcon from "../../assets/truck.png";
 
-import carBrandsDD from "../../dummyData/CarBrands.json";
-import motorcycleBrandsDD from "../../dummyData/MotorcycleBrands.json";
-import carModelsDD from "../../dummyData/Models.json";
+import carBrandsDD from "../../dummy-data/CarBrands.json";
+import motorcycleBrandsDD from "../../dummy-data/MotorcycleBrands.json";
+import carModelsDD from "../../dummy-data/Models.json";
 
-import Dropdown from "../Shared/Dropdown/Dropdown";
+import Dropdown from "../shared/dropdown/Dropdown";
 
 type VehicleType = "car" | "motorcycle" | "bus" | "truck";
 
