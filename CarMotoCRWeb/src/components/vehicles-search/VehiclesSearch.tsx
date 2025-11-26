@@ -18,8 +18,10 @@ const VehiclesSearch = () => {
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleType>("car");
   const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [selectedModel, setSelectedModel] = useState<string>("");
+  const [selectedYear, setSelectedYear] = useState<string>("");
   const [brandsData, setBrandsData] = useState<string[]>([]);
   const [modelsData, setModelsData] = useState<string[]>([]);
+  const [yearsData, setYearsData] = useState<string[]>([]);
 
   let carBrands: string[] = [];
   let motorcycleBrands: string[] = [];
@@ -69,8 +71,20 @@ const VehiclesSearch = () => {
     console.log(model);
   };
 
+  const handleYearSelect = (year: string) => {
+    setSelectedYear(year);
+  };
+
   useEffect(() => {
     fetchVehicleBrands(selectedVehicle);
+
+    const currentYear = new Date().getFullYear();
+    const startYear = currentYear - 100;
+    const years: string[] = [];
+    for (let year = currentYear; year >= startYear; year--) {
+      years.push(year.toString());
+    }
+    setYearsData(years);
   }, []);
 
   return (
@@ -124,9 +138,9 @@ const VehiclesSearch = () => {
             placeholder="Modelo"
           />
           <Dropdown
-            options={brandsData}
-            selectedValue={selectedBrand}
-            onValueChange={handleBrandSelect}
+            options={yearsData}
+            selectedValue={selectedYear}
+            onValueChange={handleYearSelect}
             placeholder="Año"
           />
         </div>
