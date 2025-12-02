@@ -6,78 +6,105 @@ import motorcycleIcon from "../../assets/motorcycle.png";
 import busIcon from "../../assets/bus.png";
 import truckIcon from "../../assets/truck.png";
 
-import carBrandsDD from "../../dummy-data/CarBrands.json";
-import motorcycleBrandsDD from "../../dummy-data/MotorcycleBrands.json";
-import carModelsDD from "../../dummy-data/Models.json";
-
+import {
+  useGetBrandsQuery,
+  useGetModelsQuery,
+  useGetVehiclesQuery,
+} from "../../store/api/vehiclesApi";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import {
+  setSelectedVehicle,
+  setSelectedBrand,
+  setSelectedModel,
+  setSelectedYear,
+  setSelectedMileage,
+  setSelectedTransmission,
+  setSearchTerm,
+} from "../../store/slices/vehicleSearchSlice";
 import Dropdown from "../shared/dropdown/Dropdown";
 
 type VehicleType = "car" | "motorcycle" | "bus" | "truck";
 
 const VehiclesSearch = () => {
-  const [selectedVehicle, setSelectedVehicle] = useState<VehicleType>("car");
-  const [selectedBrand, setSelectedBrand] = useState<string>("");
-  const [selectedModel, setSelectedModel] = useState<string>("");
-  const [selectedYear, setSelectedYear] = useState<string>("");
-  const [brandsData, setBrandsData] = useState<string[]>([]);
-  const [modelsData, setModelsData] = useState<string[]>([]);
+  const dispatch = useAppDispatch();
+  const {
+    selectedVehicle,
+    selectedBrand,
+    selectedMileage,
+    selectedModel,
+    selectedYear,
+    selectedTransmission,
+    searchTerm,
+  } = useAppSelector((state) => state.vehicleSearch);
+
   const [yearsData, setYearsData] = useState<string[]>([]);
+  const [transmissionsData] = useState<string[]>(["Manual", "Automatic"]);
 
-  let carBrands: string[] = [];
-  let motorcycleBrands: string[] = [];
+  const {
+    data: brandsData = [],
+    isLoading: brandsLoading,
+    error: brandsError,
+  } = useGetBrandsQuery(selectedVehicle);
 
-  const fetchVehicleBrands = (vehicleType: VehicleType) => {
-    if (vehicleType == "car") {
-      if (carBrands.length == 0) {
-        carBrands = carBrandsDD;
-      }
-      setBrandsData(carBrands);
-    }
+  const {
+    data: modelsData = [],
+    isLoading: modelsLoading,
+    error: modelsError,
+  } = useGetModelsQuery(
+    { vehicleType: selectedVehicle, brand: selectedBrand },
+    { skip: !selectedBrand }
+  );
 
-    if (vehicleType == "motorcycle") {
-      if (motorcycleBrands.length == 0) {
-        motorcycleBrands = motorcycleBrandsDD;
-      }
-      setBrandsData(motorcycleBrands);
-    }
-  };
-
-  const fetchVehicleModels = (brand: string) => {
-    if (selectedVehicle == "car" && brand) {
-      const brandModels = carModelsDD[brand as keyof typeof carModelsDD];
-      if (brandModels) {
-        setModelsData(brandModels);
-      } else {
-        setModelsData([]);
-      }
-    } else {
-      setModelsData([]);
-    }
-  };
+  const [shouldFetchVehicles, setShouldFetchVehicles] = useState(false);
+  const {
+    data: vehiclesData = [],
+    isLoading: vehiclesLoading,
+    error: vehiclesError,
+  } = useGetVehiclesQuery(undefined, {
+    skip: !shouldFetchVehicles,
+  });
 
   const handleVehicleSelect = (vehicleType: VehicleType) => {
-    setSelectedVehicle(vehicleType);
-    setSelectedBrand("");
-    fetchVehicleBrands(vehicleType);
+    dispatch(setSelectedVehicle(vehicleType));
   };
 
   const handleBrandSelect = (brand: string) => {
-    setSelectedBrand(brand);
-    fetchVehicleModels(brand);
+    dispatch(setSelectedBrand(brand));
   };
 
   const handleModelSelect = (model: string) => {
-    setSelectedModel(model);
-    console.log(model);
+    dispatch(setSelectedModel(model));
   };
 
   const handleYearSelect = (year: string) => {
-    setSelectedYear(year);
+    dispatch(setSelectedYear(year));
+  };
+
+  const handleMileageSelect = (mileage: string) => {
+    dispatch(setSelectedMileage(mileage));
+    console.log("Selected Mileage:", mileage);
+  };
+
+  const handleTransmissionSelect = (transmission: string) => {
+    dispatch(setSelectedTransmission(transmission.toLocaleLowerCase()));
+  };
+
+  const handleSearchTermChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    dispatch(setSearchTerm(e.target.value));
+  };
+
+  const handleSearch = () => {
+    console.log("Searching with:", {
+      vehicleType: selectedVehicle,
+      brand: selectedBrand,
+      model: selectedModel,
+      year: selectedYear,
+      searchTerm,
+    });
+    setShouldFetchVehicles(true);
   };
 
   useEffect(() => {
-    fetchVehicleBrands(selectedVehicle);
-
     const currentYear = new Date().getFullYear();
     const startYear = currentYear - 100;
     const years: string[] = [];
@@ -144,14 +171,48 @@ const VehiclesSearch = () => {
             placeholder="Año"
           />
         </div>
-
-        <input
-          type="text"
-          className="search-input"
-          placeholder="Search for vehicles, services, etc..."
-        />
-        <button className="search-button">Search</button>
+        <div className="dropdowns-container">
+          <div className="input-container">
+            <a className="input-title">Kilometraje Máximo</a>
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Kilometraje Máximo"
+              value={selectedMileage}
+              onChange={(e) => handleMileageSelect(e.target.value)}
+            />
+          </div>
+          <Dropdown
+            options={transmissionsData}
+            selectedValue={selectedTransmission}
+            onValueChange={handleTransmissionSelect}
+            placeholder="Transmisión"
+          />
+        </div>
+        <button className="search-button" onClick={handleSearch}>
+          Search
+        </button>
       </div>
+
+      {/* Loading and error states */}
+      {brandsLoading && <div>Loading brands...</div>}
+      {brandsError && <div>Error loading brands</div>}
+      {modelsLoading && <div>Loading models...</div>}
+      {modelsError && <div>Error loading models</div>}
+
+      {/* Vehicles search results */}
+      {vehiclesLoading && <div>Searching vehicles...</div>}
+      {vehiclesError && <div>Error loading vehicles</div>}
+      {vehiclesData.length > 0 && (
+        <div>
+          <h3>Found {vehiclesData.length} vehicles</h3>
+          {vehiclesData.map((vehicle) => (
+            <div key={vehicle.id}>
+              {vehicle.brand} {vehicle.model} ({vehicle.year})
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
